@@ -40,6 +40,22 @@
     transition:transform .12s ease, box-shadow .12s ease;
   }
   .btn:hover{transform:translateY(-1px); box-shadow:0 9px 24px color-mix(in srgb, var(--accent) 42%, transparent)}
+  .cta-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:stretch}
+  .btn-ghost{
+    background:transparent; color:var(--accent);
+    border:1.5px solid var(--accent); box-shadow:none; cursor:pointer;
+    font-family:inherit;
+  }
+  .btn-ghost:hover{
+    background:color-mix(in srgb, var(--accent) 10%, transparent);
+    transform:none; box-shadow:none;
+  }
+  .shot{
+    width:100%; height:auto; display:block; border-radius:12px;
+    border:1px solid var(--line); box-shadow:0 12px 36px rgba(0,0,0,.22);
+    margin-top:34px;
+  }
+  .fineprint{color:var(--muted); font-size:.85rem; margin:14px 0 0; line-height:1.55}
   .sub{color:var(--muted); font-size:.85rem; margin-top:12px}
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:14px;
@@ -80,12 +96,18 @@
   <header>
     <img class="icon" src="icon.png" alt="">
     <h1>Jeopardy</h1>
-    <p class="tag">A Jeopardy-style trivia game you host on your own Mac.</p>
-    <a class="btn" href="https://github.com/alex-bisgould/jeopardy-releases/releases/latest/download/Jeopardy.dmg">
-      Download for macOS
-    </a>
-    <div class="sub">Apple silicon · macOS 13 or later · free</div>
+    <p class="tag">Host game night from your Mac — friends buzz in from their phones.</p>
+    <div class="cta-row">
+      <a class="btn" href="https://github.com/alex-bisgould/jeopardy-releases/releases/latest/download/Jeopardy.dmg">
+        Download for macOS
+      </a>
+      <button class="btn btn-ghost" id="share" type="button">Share</button>
+    </div>
+    <div class="sub">Apple silicon · macOS 13 or later · free · notarized by Apple</div>
   </header>
+
+  <img class="shot" src="screenshot.png" width="1360" height="628" loading="lazy"
+       alt="The Jeopardy game board: six categories, dollar values, and the live score bar">
 
   <div class="card">
     <h2>What you get</h2>
@@ -95,6 +117,9 @@
       <div class="feat"><b>Daily Doubles &amp; Final</b><span>wagers, scoring and stats</span></div>
       <div class="feat"><b>Your own questions</b><span>built-in editor</span></div>
     </div>
+    <p class="fineprint">No accounts, no API keys, nothing leaves your Mac. Optional extras —
+      Google-quality image search via a free serper.dev key, AI question writing via an OpenAI or
+      Anthropic key — can be added any time in Editor → Settings.</p>
   </div>
 
   <div class="card">
@@ -103,19 +128,12 @@
       <li>Open the downloaded <code>Jeopardy.dmg</code>.</li>
       <li>Drag the whole <b>Jeopardy</b> folder into your Applications folder.
         Keep it together — the app runs the game from the files beside it.</li>
-      <li>macOS will say the app is damaged or from an unidentified developer.
-        It isn't; it just isn't signed with a paid Apple certificate. Open
-        Terminal and paste this once:
-        <pre><code>xattr -dr com.apple.quarantine "/Applications/Jeopardy/Jeopardy.app"</code></pre>
-      </li>
-      <li>Open Jeopardy from Applications, add your players, and start a game.</li>
+      <li>Open Jeopardy. A first-run setup walks you through naming your group and
+        adding players — drop in photos and a group logo if you like — and you're
+        ready to host.</li>
     </ol>
-    <div class="note">
-      <b>Why the Terminal step?</b> Signing an app for distribution needs a paid
-      Apple Developer account. Without one macOS quarantines anything downloaded
-      from the web. The command removes that flag from this app only — you can
-      read exactly what it does before running it.
-    </div>
+    <p class="fineprint">Signed and notarized by Apple — it opens like any other Mac app,
+      no warnings and no Terminal.</p>
   </div>
 
   <div class="card">
@@ -133,5 +151,48 @@
   </footer>
 
 </div>
+<script>
+(() => {
+  const SHARE = {
+    title: "Jeopardy for your Mac",
+    text: "Game night, sorted — a free Jeopardy game you host on your Mac. Everyone buzzes in from their own phone.",
+    url: "https://alex-bisgould.github.io/jeopardy-releases/"
+  };
+  const btn = document.getElementById("share");
+  const MESSAGE = SHARE.text + "\n" + SHARE.url;
+
+  function copiedState() {
+    btn.textContent = "Copied!";
+    btn.disabled = true;
+    setTimeout(() => { btn.textContent = "Share"; btn.disabled = false; }, 2000);
+  }
+  function legacyCopy() {
+    const ta = document.createElement("textarea");
+    ta.value = MESSAGE;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+
+  btn.addEventListener("click", async () => {
+    if (navigator.share) {
+      try { await navigator.share(SHARE); } catch (e) { /* user cancelled */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(MESSAGE);
+      copiedState();
+      return;
+    } catch (e) { /* clipboard API blocked — try the legacy path */ }
+    if (legacyCopy()) { copiedState(); return; }
+    location.href = "mailto:?subject=" + encodeURIComponent(SHARE.title)
+      + "&body=" + encodeURIComponent(MESSAGE);
+  });
+})();
+</script>
 </body>
 </html>

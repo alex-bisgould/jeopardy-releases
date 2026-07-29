@@ -21,22 +21,23 @@ the download small.
 
 ## Publishing a new version
 
-From the app repository:
+From the app repository (full details in its `RELEASING.md`):
 
 ```bash
-./scripts/build-app.sh          # compile JeopardyApp.swift into Jeopardy.app
-./scripts/make-dmg.sh           # stage, smoke-test and package dist/Jeopardy.dmg
-gh release create v2.1 dist/Jeopardy.dmg \
+./scripts/build-app.sh              # only needed after JeopardyApp.swift changes
+./scripts/make-dmg.sh --version 2.2 # stage, smoke-test, sign, notarize, staple
+gh release create v2.2 dist/Jeopardy.dmg \
   --repo alex-bisgould/jeopardy-releases \
-  --title "Jeopardy 2.1" --notes "..."
+  --title "Jeopardy 2.2" --notes "..."
 ```
 
 The asset must stay named `Jeopardy.dmg` — the download button links to
 `releases/latest/download/Jeopardy.dmg`, which always resolves to the newest
 release.
 
-## Note on signing
+## Signing
 
-The app is ad-hoc signed, not notarized, so macOS quarantines it on download.
-The landing page explains the one-time `xattr -dr com.apple.quarantine` step.
-Removing that friction needs a paid Apple Developer account.
+Releases are signed with a Developer ID certificate, notarized by Apple, and
+stapled (both the app and the dmg), so they open with no Gatekeeper warnings
+and no Terminal steps. The build script refuses to package anything Gatekeeper
+does not report as `Notarized Developer ID`.
