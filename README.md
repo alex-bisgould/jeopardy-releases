@@ -19,21 +19,28 @@ It ships the shared question bank and no personal data: no player roster, no
 photos, no saved games and no play history. Clue images are left out to keep
 the download small.
 
+From 2.3 on the app **updates itself**: it checks this repo's releases, shows
+what's new, and installs the new version in place — the dmg is only ever
+downloaded by hand once. If someone gave you a **group code** (like
+`WYSDOM-XXXX-XXXX-XXXX`), redeem it inside the app during setup or under
+Groups & Players → "Add group from code…" — it loads that group's players,
+photos, stats and history. The `.jgroup` files on the `group-data` release
+are encrypted; the code is the only key.
+
 ## Publishing a new version
 
-From the app repository (full details in its `RELEASING.md`):
+From the app repository, one command (full details in its `RELEASING.md`):
 
 ```bash
-./scripts/build-app.sh              # only needed after JeopardyApp.swift changes
-./scripts/make-dmg.sh --version 2.2 # stage, smoke-test, sign, notarize, staple
-gh release create v2.2 dist/Jeopardy.dmg \
-  --repo alex-bisgould/jeopardy-releases \
-  --title "Jeopardy 2.2" --notes "..."
+./scripts/release.sh 2.4            # bump → build → notarize → publish → commit
 ```
 
-The asset must stay named `Jeopardy.dmg` — the download button links to
-`releases/latest/download/Jeopardy.dmg`, which always resolves to the newest
-release.
+It attaches **two assets**: `Jeopardy.dmg` (first installs; the download
+button links `releases/latest/download/Jeopardy.dmg`) and
+`Jeopardy-update.zip` (the in-app updater verifies its sha256 digest and
+installs it in place). Both names are load-bearing — never rename them.
+Group bundles are published separately with
+`python3 scripts/share_group.py "<Group>" --publish`.
 
 ## Signing
 
