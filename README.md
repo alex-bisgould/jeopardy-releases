@@ -10,14 +10,16 @@ lives in a separate private repository.
 
 ## What the .dmg contains
 
-The app is a native macOS shell around a small local Python server, so the
-download is a **folder**, not a bare `.app` — `Jeopardy.app` starts the game
-from the files next to it and won't run on its own. Drag the whole folder to
-Applications and keep it intact.
+Just **Jeopardy.app** — drag it to Applications and go. Everything the game
+ships (the local Python server, pages, the official question bank) lives
+inside the app; everything of yours (groups, players, photos, stats, history,
+your own questions) lives in `~/Library/Application Support/Jeopardy`, so
+replacing or updating the app never touches your data.
 
 It ships the shared question bank and no personal data: no player roster, no
 photos, no saved games and no play history. Clue images are left out to keep
-the download small.
+the download small. (Releases up to 2.4 shipped a folder instead of a bare
+app; those installs keep working and keep receiving one-click updates.)
 
 From 2.3 on the app **updates itself**: it checks this repo's releases, shows
 what's new, and installs the new version in place — the dmg is only ever
