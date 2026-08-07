@@ -91,6 +91,19 @@
     background:color-mix(in srgb, var(--gold) 14%, transparent);
     border:1px solid color-mix(in srgb, var(--gold) 45%, transparent);
   }
+  /* The reconstructed pre-2.0 history reads as archive, not as a release. */
+  .pill.early{
+    color:var(--muted); background:transparent; border-color:var(--line);
+  }
+  .rail-sep{
+    font-size:.66rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); opacity:.75; margin:14px 0 6px; padding:10px 10px 0;
+    border-top:1px solid var(--line);
+  }
+  .early-note{
+    color:var(--muted); font-size:.85rem; margin:0 0 12px;
+    border-left:2px solid var(--line); padding-left:12px;
+  }
   .body{margin-top:12px; font-size:.95rem}
   .body ul{margin:0; padding-left:20px}
   .body li{margin-bottom:10px}
@@ -166,6 +179,44 @@
 (() => {
   const REPO = "alex-bisgould/jeopardy-releases";
   const FEED = `https://api.github.com/repos/${REPO}/releases?per_page=100`;
+  // The app's life before the public releases, reconstructed from the Game
+  // Guide's hand-written changelog (the repo's first commit is the day v2.0
+  // shipped, so there is no git history for any of it). Static by nature —
+  // it can only ever be edited, never extended. Mirrors the entries below
+  // the pre-release-history marker in the app's CHANGELOG.md.
+  const PRE_RELEASES = [
+    {
+      version: "1.5", date: "2026-07",
+      title: "Keychain Security, Serper Search, Spend Gate & Multi-Media Slots",
+      notes: "- **API keys moved to the macOS Keychain** \u2014 no key ever sits in a project\n  file again (existing keys migrated automatically, old backup copies\n  scrubbed). Viewing a key requires your Mac login password;\n  adding/replacing/clearing does not. New \ud83d\udc41 View / \u2715 Clear buttons on every\n  key field.\n- **Serper.dev image search** \u2014 Google-quality image results via Serper, first\n  in line when a key is saved (auto order: Serper \u2192 DuckDuckGo \u2192 Wikipedia).\n  Google Custom Search retired (Google shut the API down for new keys).\n- **Spend gate & quota tracker** \u2014 the app counts Serper usage locally (2,500\n  free queries, one-time) and never pays without asking: when free runs out\n  you choose \u2014 switch to DuckDuckGo, approve a capped paid batch, or stop.\n  Quota panel in Settings; the bulk refetch script obeys the same gate\n  (`--paid-cap`).\n- **Up to 3 media files per question/answer slot** \u2014 pipe-separated\n  (`a.jpg|b.gif|c.mp4`), rendered side by side; mixed types fine. Videos start\n  muted with a \ud83d\udd0a/\ud83d\udd07 badge per video \u2014 exactly one is audible at a time; `P` now\n  plays/pauses all visible videos, `M` controls the audible one. Editor gets\n  per-file preview cards with individual remove, drag-drop append, and a \u2795 Add\n  button in image search.\n- **Save-Settings fix** \u2014 saving before the panel finished loading could\n  silently reset AI options to defaults; blank fields now always mean \u201ckeep\n  what\u2019s stored\u201d.\n- Fixed: closing a clue while its video was playing could leave audio running\n  invisibly.",
+    },
+    {
+      version: "1.4", date: "2026-07",
+      title: "Editor AI, Integrated Image Search & App Mode",
+      notes: "- **Board size choice** \u2014 pick 5-wide classic (10 categories) or 6-wide\n  TV-style (12) in Game Options at setup; remembered for next time\n- **Round clock is now a choice** \u2014 on expiry a banner asks: \u25b6 Next Round or\n  Keep Playing; the board never locks\n- **Chromeless app window** \u2014 launches in Chrome `--app` mode (own window, no\n  tabs/URL bar) with default-browser fallback; `JEOPARDY_FULLSCREEN=1` for\n  fullscreen\n- **Editor restyled** to the game's blue & gold look\n- **AI Category Builder** \u2014 describe a category, get themed level 1\u20135 drafts;\n  accept / move-level / reject with taste-aware regeneration; OpenAI or\n  Anthropic, configurable in the new \u2699\ufe0f Settings tab\n- **Image search built into the editor** \u2014 thumbnail-grid search\n  (Google/DuckDuckGo/Wikipedia) with GIF filter, one-click download + CSV\n  update, reject-memory, media status badges and missing-file detection; old\n  standalone Image Review tools archived\n- **Media folder fix** \u2014 one canonical category-folder rule everywhere (was\n  three conflicting ones \u2014 55+ images on the game board silently failed to\n  load for categories containing \"&\"); maintenance scanner in Settings\n- Safer file handling: atomic CSV writes, editor can now clear media fields,\n  stricter path guards",
+    },
+    {
+      version: "1.3", date: "2026-07",
+      title: "Real-Show Accuracy Batch",
+      notes: "- **6-wide boards** \u2014 6 categories \u00d7 5 clues per round (select 12 categories\n  at setup), just like TV\n- **Show-accurate Daily Doubles** \u2014 1 in Round 1, 2 in Round 2, never in the\n  same category; TRUE DAILY DOUBLE callout; soft 15s answer clock\n- **Stepped Final Jeopardy reveal ceremony** \u2014 finalists revealed one at a\n  time (lowest score first): answer \u2192 ruling \u2192 wager \u2192 new total; correct\n  response as the finale\n- **Sudden-death tiebreaker** \u2014 a tie for first draws a spare clue; first\n  correct response takes the game (recorded in stats)\n- **Returning champion \ud83d\udc51** \u2014 last game\u2019s winner picks first in Round 1; the\n  trailing player picks first in Double Jeopardy\n- **Show-style buzzer lockout** \u2014 early buzzes now lock you out for \u00bcs per\n  press (mashing extends it), and after a wrong answer the buzz window resumes\n  with its remaining time instead of resetting\n- **Round clock (optional)** \u2014 set minutes in player setup; when it expires,\n  finish the current clue and the board goes dead TV-style\n- **Phrasing reminders** \u2014 \u201cform of a question\u201d nudges in Double Jeopardy and\n  Final Jeopardy\n- Audio batch: opening fanfare, category walk-through blips, countdown tension\n  ticks, soundboard (\ud83c\udf9b applause/drumroll/sad trombone\u2026) with SFX + music\n  volume sliders, clue text-to-speech (`R`)",
+    },
+    {
+      version: "1.2", date: "2026-03",
+      title: null,
+      notes: "- Stats Dashboard with 8 analytics tabs (Leaderboard, Score Trends, Round\n  Stats, Hall of Fame, Hall of Shame, Deep Dive, Streaks, Host Stats)\n- Cumulative Total Points chart with R1/R2/FJ breakpoints per game\n- Best Category per player and Category Sweeps (\u201cClaim to Fame\u201d) in Deep Dive\n- Host performance stats tab with hardest/easiest host analysis\n- Landing page with Start Game / View Stats / Game Guide options\n- CSV auto-loading from server (`/api/data` endpoint)\n- CSV stats incorporation \u2014 legacy game data from CSV files merged into stats\n- Dynamic season labels and date range computed from game data\n- Same-day game disambiguation in chart labels (e.g., \u201cApr 17 \u201925 (#1)\u201d)\n- Green glow indicator when gradual question reveal completes\n- Navigation bar across all pages (Game, Stats, Guide)\n- **CSV split** \u2014 Questions split into `data/rounds.csv` (Level 1\u20135) and\n  `data/final_jeopardy.csv` (Level F)\n- **Column rename** \u2014 `Image` \u2192 `RichMediaQuestion`; new `RichMediaAnswer`\n  column; `Theme` column in both files\n- **Rich media support** \u2014 Video files (`.mp4`, `.mov`) supported alongside\n  images for both question and answer panels\n- **Theme grouping** \u2014 Categories sorted by Theme in selection modal with\n  theme section headers\n- **Category usage indicators** \u2014 \ud83c\udd95 New / \u2705 Played / \ud83d\udd04 Expanded icons in\n  category selection, with last-played date\n- **Multi-question picker** \u2014 When a category has >1 question per difficulty\n  level, a picker modal lets the host choose which question to use\n- **FJ persistence** \u2014 Custom Final Jeopardy questions auto-saved to\n  `final_jeopardy.csv` for future games\n- **Question rating** \u2014 \ud83d\udc4e thumbs down button on answer panel to flag bad\n  questions (saved to `data/ratings.json`)\n- **Daily Double restricted** \u2014 DD can only appear in rows 3\u20135 (higher value\n  clues)\n- **True Daily Double tracking** \u2014 Tracks when a player wagers their entire\n  score; DD Summary stats in dashboard\n- **Super-category grouping** \u2014 Performance heatmap, player niches, and\n  category frequency chart in Deep Dive\n- **FJ non-participation** \u2014 Grey dots in leaderboard for players who didn\u2019t\n  qualify; \u201cDid Not Qualify\u201d Hall of Shame award\n- **Players externalized** \u2014 Player roster moved to `players.json`\n- Bug fix: host is now excluded from player selection\n- Bug fix: Daily Double correct/wrong now tracked in stats\n- Bug fix: undo timer leak resolved\n- Bug fix: negative FJ scores handled correctly\n- Bug fix: Game Guide button navigates in-place instead of new tab\n- Bug fix: Cumulative chart rendering failure when game indices mismatch",
+    },
+    {
+      version: "1.1", date: "2026-03",
+      title: "Part II (Feature Batch)",
+      notes: "- **Round values updated** \u2014 R1: $200\u2013$1,000 \u2022 R2: $400\u2013$2,000\n- **Animated winner podium** \u2014 Full-screen podium + CSS confetti at game end\n- **Share Results card** \u2014 Copy-to-clipboard formatted results after game\n- **\u270f\ufe0f Question Editor page** \u2014 `editor.html`: browse, edit, delete, and build\n  new categories via wizard\n- **Category Ban List** \u2014 Ban/unban categories from future games; persists in\n  `banned_categories.json`\n- **Adjustable Buzz-in Timer** \u2014 Per-round timer (Round 1 / Round 2) set in\n  player setup screen\n- **Sound effects** \u2014 Correct chime + wrong buzz via Web Audio API\n- **Score flash animation** \u2014 Green flash on correct, red on wrong\n- **Keyboard shortcuts** \u2014 C/W/Space/Esc/D keys + `?` help overlay\n- **\ud83d\udc4d Thumbs-up rating** \u2014 Complement to \ud83d\udc4e; both mutually exclusive per clue\n- **Auto-select host** \u2014 Default host pre-checked from `players.json`\n- **\u201cPlayed together\u201d hover** \u2014 Tooltip on scoreboard names showing shared\n  game count\n- **FJ categories grouped by theme** \u2014 Final Jeopardy category picker shows\n  theme section headers\n- **Stats: Dark/Light mode toggle** \u2014 Persists via localStorage\n- **Stats: \ud83e\udd14 Head-to-Head tab** \u2014 Compare any two players with bar chart and\n  H2H record\n- **Stats: \ud83c\udf8d Personal Records tab** \u2014 Career bests per player + all-time\n  record holders\n- **Stats: Theme Mastery heat-table** \u2014 Player accuracy % by theme in Deep\n  Dive tab\n- **Stats: \ud83d\udccb Quality Report tab** \u2014 Browse all rated questions (\ud83d\udc4d/\ud83d\udc4e)\n- **Stats: \u201cPlayed together\u201d hover** \u2014 Tooltip on leaderboard player names\n- Bug fix: Editor/Guide button overlap resolved\n- Bug fix: Stats nav bar hidden when opened as in-game overlay (fixes \u201cGame\u201d\n  vs \u201cBack to Game\u201d confusion)\n- Bug fix: Share Results modal now floats above podium overlay",
+    },
+    {
+      version: "1.0", date: "2025-03",
+      title: "Initial Release",
+      notes: "- Two-round Jeopardy game board with 5\u00d75 grid per round\n- Daily Double with animated banner and wager system\n- Final Jeopardy with 30-second countdown and theme music\n- Built-in Live Session buzzers (added July 2026, replacing the\n  never-functional MultiBuzz integration)\n- Daily Double device wagers, spectator links, play-along FJ, buzzer\n  leaderboard & season standings in Stats, player sound cues, editor drag&drop\n  media uploads with previews, floating hotkey helpers (July 2026)\n- Rich media everywhere (July 2026): questions and answers can each be text,\n  media, or both \u2014 images (png/jpg/webp/avif/gif/HEIC \u2014 HEIC auto-converts),\n  GIFs auto-play, videos with `P`/`M` hotkeys; works in regular clues, Daily\n  Doubles and Final Jeopardy, and on player devices at reveal. Pure-emoji\n  answers render extra large.\n- Undo system with full history stack\n- Category round assignment (R1 / R2 / Either)\n- Gradual and Instant reveal modes\n- Player avatars and score formatting\n- Game stats saved as JSON for historical tracking\n- Mac app bundle (`Jeopardy.app`) and Dock launcher (`Jeopardy.command`)",
+    },
+  ];
+
   const rail = document.getElementById("rail");
   const stream = document.getElementById("stream");
 
@@ -220,42 +271,72 @@
   };
   const verKey = v => v.split(".").map(Number);
   const fmtDate = iso => {
+    // "2026-03" (month-only, the pre-release history) vs a full ISO timestamp.
+    const m = /^(\d{4})-(\d{2})$/.exec(String(iso || ""));
+    if (m) return new Date(+m[1], +m[2] - 1, 1)
+      .toLocaleDateString(undefined, { month: "long", year: "numeric" });
     const d = new Date(iso);
     return isNaN(d) ? "" : d.toLocaleDateString(undefined,
       { month: "long", day: "numeric", year: "numeric" });
   };
+  const shortDate = iso => {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(iso || ""));
+    if (m) return new Date(+m[1], +m[2] - 1, 1)
+      .toLocaleDateString(undefined, { month: "short", year: "numeric" });
+    const d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  };
 
-  function render(releases) {
-    if (!releases.length) {
+  function render(published) {
+    if (!published.length) {
       stream.innerHTML = '<div class="msg">No releases published yet.</div>';
       return;
     }
-    const latest = releases[0].version;
+    const latest = published[0].version;
     document.querySelectorAll(".js-version").forEach(el => { el.textContent = "v" + latest; });
-    const first = releases[releases.length - 1];
+    const first = published[published.length - 1];
     document.querySelectorAll(".js-count").forEach(el => {
-      el.textContent = releases.length + " releases since " +
+      el.textContent = published.length + " releases since " +
         (new Date(first.date).toLocaleDateString(undefined, { month: "long", year: "numeric" }) || "the start");
     });
 
-    rail.innerHTML = releases.map(r =>
-      `<a href="#v${esc(r.version)}" data-v="${esc(r.version)}">${esc(r.version)}` +
-      `<span class="rd">${esc(r.shortDate)}</span></a>`).join("");
+    // The published releases, then the reconstructed pre-2.0 history.
+    const releases = published.concat(PRE_RELEASES.map(p => ({
+      version: p.version, notes: p.notes, title: p.title, early: true,
+      date: p.date, longDate: fmtDate(p.date), shortDate: shortDate(p.date), dmg: null,
+    })));
+
+    let firstEarly = true;
+    rail.innerHTML = releases.map(r => {
+      let sep = "";
+      if (r.early && firstEarly) { firstEarly = false; sep = '<div class="rail-sep">Before release</div>'; }
+      return sep + `<a href="#v${esc(r.version)}" data-v="${esc(r.version)}">${esc(r.version)}` +
+        `<span class="rd">${esc(r.shortDate)}</span></a>`;
+    }).join("");
 
     stream.innerHTML = releases.map((r, i) => {
       const open = i === 0;                    // latest expanded, the rest folded
       const dmg = r.dmg
         ? `<span class="dl">⬇︎ <a href="${esc(r.dmg)}">Jeopardy ${esc(r.version)} — Jeopardy.dmg</a></span>`
         : "";
+      const head = r.early && r.title
+        ? `Jeopardy ${esc(r.version)} — ${esc(r.title)}`
+        : `Jeopardy ${esc(r.version)}`;
+      const note = r.early
+        ? '<p class="early-note">Before Jeopardy was published — reconstructed from the ' +
+          'Game Guide, so the version number is assigned in hindsight and the date is ' +
+          'accurate to the month.</p>'
+        : "";
       return `<article class="rel${open ? "" : " shut"}" id="v${esc(r.version)}" data-v="${esc(r.version)}">
         <div class="rel-h">
-          <h2>Jeopardy ${esc(r.version)}</h2>
+          <h2>${head}</h2>
           ${open ? '<span class="pill">LATEST</span>' : ""}
+          ${r.early ? '<span class="pill early">EARLY</span>' : ""}
           <span class="sp"></span>
           <span class="when">${esc(r.longDate)}</span>
         </div>
         ${open ? "" : '<button class="toggle" type="button">Show what changed</button>'}
-        <div class="body">${r.notes ? mdLite(r.notes) : "<p>No notes for this release.</p>"}</div>
+        <div class="body">${note}${r.notes ? mdLite(r.notes) : "<p>No notes for this release.</p>"}</div>
         ${dmg}
       </article>`;
     }).join("");
@@ -315,8 +396,7 @@
           notes: notesOf(r.body),
           longDate: fmtDate(r.published_at),
           date: r.published_at,
-          shortDate: (d => isNaN(d) ? "" : d.toLocaleDateString(undefined,
-            { month: "short", day: "numeric" }))(new Date(r.published_at)),
+          shortDate: shortDate(r.published_at),
           dmg: (r.assets || []).filter(a => a.name === "Jeopardy.dmg")
                  .map(a => a.browser_download_url)[0] || null,
         }));
