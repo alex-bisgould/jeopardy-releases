@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy — Privacy &amp; Terms</title>
+<meta name="description" content="What the Jeopardy sign-in service stores (almost nothing), how to delete your account, and the terms.">
+<link rel="icon" href="icon.png">
+<style>
+  /* Same tokens as index.html so the two pages are one site. */
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --fg:#12161c; --muted:#767d89;
+    --accent:#1a3cff; --gold:#c8a415; --line:#e4e7ec; --chip:#eef1f6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1117; --card:#161b22; --fg:#e6edf3; --muted:#9aa4b2;
+      --accent:#5b7cff; --gold:#e8c547; --line:#2a313c; --chip:#1b222c;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:0 20px 72px; color:var(--fg); background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.62;
+  }
+  .wrap{max-width:720px; margin:0 auto}
+  header{padding:44px 0 6px}
+  h1{font-size:1.9rem; margin:0 0 4px}
+  .sub{color:var(--muted); font-size:.9rem; margin:0 0 4px}
+  .lede{background:var(--card); border:1px solid var(--line);
+        border-left:4px solid var(--gold); border-radius:0 12px 12px 0;
+        padding:16px 20px; margin:26px 0}
+  h2{font-size:1.12rem; margin:34px 0 8px; padding-bottom:6px;
+     border-bottom:1px solid var(--line)}
+  ul{padding-left:22px} li{margin:7px 0}
+  a{color:var(--accent)}
+  footer{margin-top:44px; padding-top:16px; border-top:1px solid var(--line);
+         color:var(--muted); font-size:.85rem; text-align:center}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Privacy &amp; Terms</h1>
+  <p class="sub">Jeopardy — last updated 21 August 2026</p>
+</header>
+
+<div class="lede">Jeopardy is a game you run on your own Mac. Your questions,
+players, photos, scores and history live <strong>on that Mac</strong> and are
+never uploaded. Signing in is optional, and the sign-in service is deliberately
+built to know as little as possible: it knows only that an account exists.</div>
+
+<h2>Signing in is optional</h2>
+<p>Playing without an account works exactly as it always has. Signing in adds
+one thing: phones that signed in with the same account are recognised as their
+player at game night, on any host's install, without picking from a list.</p>
+<p>If you'd rather not have an account at all, ask the host for a
+<strong>personal join link</strong> (the 🔗 button next to a player). It does
+the same auto-join trick with no account — nothing ever leaves the host's Mac.</p>
+
+<h2>What the sign-in server stores, in full</h2>
+<ul>
+  <li>That your account exists — a random id and the date it was created.</li>
+  <li>A scrambled, one-way fingerprint of your Apple or Google identity, so the
+      same sign-in finds the same account again.</li>
+  <li>Short-lived session records.</li>
+  <li>A pending player invite, if a host sent you one and you accepted it —
+      deleted as soon as that host applies it.</li>
+</ul>
+<p>That is the complete list. <strong>It stores no name, no email address, no
+games, no scores, no rosters, and no record of which game nights you
+joined.</strong> The game-night link rides in the part of a web address your
+browser never sends to any server.</p>
+<p>Apple or Google may pass along your name, email and profile photo the first
+time you sign in. Those go <strong>straight to your own Mac</strong> and are
+stored there; the sign-in server passes them through and keeps no copy.</p>
+
+<h2>Deleting your account</h2>
+<p>Deleting is self-serve and immediate — "Delete my account" in Settings →
+👤 Account, or on the phone lobby page.</p>
+<ul>
+  <li>It removes the sign-in record, which — per the list above — is
+      <strong>everything the server has</strong> about you.</li>
+  <li><strong>You can sign in again any time and rejoin.</strong> Deleting is
+      not a ban and costs you nothing but the recognition: sign in again and you
+      get a fresh account, and a host can re-link you to your player in a
+      moment.</li>
+  <li>Game history on hosts' Macs belongs to those game groups and is untouched.
+      It never referenced your account in the first place — scores are recorded
+      against a player name, not an identity.</li>
+  <li>Phones stop being auto-recognised until they sign in again.</li>
+</ul>
+
+<h2>What hosts can see</h2>
+<p>A host who links your account to a player sees only that a player is claimed,
+and a scrambled fingerprint of the device key. They never see your email, your
+name from the provider, or anything about other groups you play in — unless you
+are on their roster too.</p>
+
+<h2>Children</h2>
+<p>There is no age gate because there is nothing to gate: no profile, no content
+you can publish to strangers, no messaging. For a child who shouldn't have an
+account at all, use a personal join link instead.</p>
+
+<h2>Cookies</h2>
+<p>The lobby page at <code>auth.bisgould.com</code> sets one cookie so your
+phone is recognised at future game nights, and a session cookie when you're
+signed in. There is no analytics, no advertising, and no third-party tracking
+anywhere in the app or on that page.</p>
+
+<h2>Terms</h2>
+<p>The app is provided as-is, free, for personal use with friends and family. It
+is a hobby project, not a service with an uptime guarantee: the sign-in service
+may be unavailable at times, and joining a game <strong>always works without
+it</strong>.</p>
+<p>"JEOPARDY!" is a trademark of its owner. This is an unaffiliated fan-made
+game for private use and is not endorsed by, or connected with, the television
+show or its rights holders.</p>
+
+<h2>Contact</h2>
+<p>Questions, or a deletion you can't complete yourself:
+<a href="https://github.com/alex-bisgould/jeopardy-releases/issues">open an issue</a>.</p>
+
+<footer>
+  <a href="index.html">Jeopardy</a> ·
+  <a href="https://auth.bisgould.com/privacy">Canonical copy</a> ·
+  <a href="whats-new.html">What's new</a>
+</footer>
+</div>
+</body>
+</html>
